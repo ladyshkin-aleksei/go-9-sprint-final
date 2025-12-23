@@ -2,37 +2,47 @@ package main
 
 import (
 	"testing"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestGenerateRandomElements(t *testing.T) {
-	size := 10
-	result := generateRandomElements(size)
+	tests := []struct {
+		name   string
+		size   int
+		expect func([]int) bool
+	}{
+		{"zero size", 0, func(data []int) bool { return len(data) == 0 }},
+		{"small size", 5, func(data []int) bool { return len(data) == 5 }},
+		{"large size", 1000, func(data []int) bool { return len(data) == 1000 }},
+	}
 
-	if len(result) != size {
-		t.Errorf("expected length %d, got %d", size, len(result))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := generateRandomElements(tt.size)
+			require.True(t, tt.expect(result), "generateRandomElements(%d) failed", tt.size)
+		})
 	}
 }
 
 func TestMaximum(t *testing.T) {
-	data := []int{1, 5, 3, 9, 2}
-	expected := 9
-	result := maximum(data)
-	if result != expected {
-		t.Errorf("expected %d, got %d", expected, result)
+	tests := []struct {
+		name string
+		data []int
+		want int
+	}{
+		{"empty slice", []int{}, 0}, // Обработайте этот случай в вашей функции maximum соответствующим образом
+		{"single element", []int{42}, 42},
+		{"multiple elements", []int{1, 5, 3, 9, 2}, 9},
+		{"all equal", []int{5, 5, 5}, 5},
+		{"negative numbers", []int{-1, -5, -3, -9, -2}, -1},
+		{"mixed numbers", []int{-5, 0, 5, -10, 10}, 10},
 	}
 
-	data = []int{42}
-	expected = 42
-	result = maximum(data)
-	if result != expected {
-		t.Errorf("expected %d, got %d", expected, result)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := maximum(tt.data)
+			require.Equal(t, tt.want, got, "maximum(%v) = %d", tt.data, got)
+		})
 	}
-
-	data = []int{}
-	defer func() {
-		if r := recover(); r == nil {
-			t.Error("Expected panic for empty slice")
-		}
-	}()
-	maximum(data)
 }

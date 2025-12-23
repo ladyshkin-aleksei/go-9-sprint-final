@@ -29,7 +29,7 @@ func generateRandomElements(size int) []int {
 // maximum returns the maximum number of elements.
 func maximum(data []int) int {
 	if len(data) == 0 {
-		panic("slice is empty")
+		return 0
 	}
 	max := data[0]
 	for _, value := range data {
@@ -42,6 +42,10 @@ func maximum(data []int) int {
 
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
+	if len(data) == 0 {
+		return 0
+	}
+
 	chunks := make([]int, CHUNKS)
 	var wg sync.WaitGroup
 
@@ -64,12 +68,7 @@ func maxChunks(data []int) int {
 
 	wg.Wait()
 
-	max := chunks[0]
-	for _, value := range chunks {
-		if value > max {
-			max = value
-		}
-	}
+	max := maximum(chunks)
 
 	return max
 }
